@@ -386,3 +386,17 @@ def test_stdio_path_subclass_custom_matching():
     assert MultiStdioPath("STDIN").is_stdio is True
     assert MultiStdioPath("STDOUT").is_stdio is True
     assert MultiStdioPath("/tmp/test.txt").is_stdio is False
+
+
+@pytest.mark.parametrize("mode, first, second", [("r", "one\n", "two\n"), ("rb", b"one\n", b"two\n")])
+def test_stdio_path_open_iterates_like_file(monkeypatch, mode, first, second):
+    from types import SimpleNamespace
+
+    stdin_buffer = BytesIO(b"one\ntwo\n")
+    monkeypatch.setattr(sys, "stdin", SimpleNamespace(buffer=stdin_buffer))
+    stream = StdioPath("-").open(mode)
+    with stream:
+        assert iter(stream) is stream
+        assert next(stream) == first
+        assert list(stream) == [second]
+    assert not stdin_buffer.closed

@@ -34,6 +34,12 @@ class _NonClosingIOWrapper:
         if self._detach_on_exit:
             self._stream.detach()  # Detach TextIOWrapper without closing underlying buffer
 
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return next(self._stream)
+
     def __getattr__(self, name):
         return getattr(self._stream, name)
 
